@@ -176,8 +176,29 @@ to 1 April, and the five eclipses of 2027.</p>
         page(title, desc, f"{SITE}/", [("en", f"{SITE}/"), ("ar", f"{SITE}/")], body))
     return os.path.join(ROOT, "index.html")
 
+
+def build_sitemap():
+    from datetime import date
+    today = "2026-12-21"
+    rows = [f"<url><loc>{SITE}/</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq></url>"]
+    for s, n, a in SIGNS:
+        en_url = f"{SITE}/en/{s}.html"
+        ar_url = f"{SITE}/ar/{s}.html"
+        alts = (f'<xhtml:link rel="alternate" hreflang="en" href="{en_url}"/>'
+                f'<xhtml:link rel="alternate" hreflang="ar" href="{ar_url}"/>'
+                f'<xhtml:link rel="alternate" hreflang="x-default" href="{en_url}"/>')
+        rows.append(f"<url><loc>{en_url}</loc><lastmod>{today}</lastmod>{alts}</url>")
+        rows.append(f"<url><loc>{ar_url}</loc><lastmod>{today}</lastmod>{alts}</url>")
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+           'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "".join(rows) + "</urlset>")
+    out = os.path.join(ROOT, "sitemap.xml")
+    open(out, "w", encoding="utf-8").write(xml)
+    return out
+
 if __name__ == "__main__":
     for s, n, a in SIGNS:
         for lang in ("en", "ar"):
             print("built", build_article(s, n, a, lang))
     print("built", build_index())
+    print("built", build_sitemap())
