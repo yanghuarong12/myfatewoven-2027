@@ -88,11 +88,13 @@ def header(lang, home):
         brand = '<a href="' + home + '">FateWoven · 2027 by Sign</a>'
     return f'<header class="site">{brand}{langs}</header>'
 
-def footer(lang):
+def footer(lang, with_disclaimer=True):
     if lang == "ar":
-        return ('<footer><p>للتأمل والترفيه فقط. لا تُعد نصيحة طبية أو قانونية أو مالية.</p>'
+        first = '<p>للتأمل والترفيه فقط. لا تُعد نصيحة طبية أو قانونية أو مالية.</p>' if with_disclaimer else ''
+        return (f'<footer>{first}'
                 f'<p>تطبيق مجاني للبطاقة اليومية والأبراج: <a href="{APP}">myfatewoven.com</a></p></footer>')
-    return ('<footer><p>For reflection and entertainment. Not medical, legal, or financial advice.</p>'
+    first = '<p>For reflection and entertainment. Not medical, legal, or financial advice.</p>' if with_disclaimer else ''
+    return (f'<footer>{first}'
             f'<p>Free daily card and horoscope app: <a href="{APP}">myfatewoven.com</a></p></footer>')
 
 def strip_md_link_footer(md):
@@ -117,15 +119,15 @@ def build_article(sign, en_name, ar_name, lang):
     if lang == "en":
         title = f"{en_name} in 2027: 7 Things You Should Not Do"
         desc = DESC[sign]
-        other = f'<p class="updated"><a href="../ar/{sign}.html" lang="ar" dir="rtl">اقرأ بالعربية</a></p>'
+        other = f'<p class="updated"><a href="../ar/{sign}.html" lang="ar"><bdi>اقرأ بالعربية</bdi> (Arabic)</a></p>'
         back = '<p class="updated"><a href="../index.html">All signs</a></p>'
-        body = header("en", "../index.html") + html + other + back + footer("en")
+        body = header("en", "../index.html") + html + other + back + footer("en", False)
     else:
         title = f"برج {ar_name} في 2027: سبعة أشياء لا يجب أن تفعلها"
         desc = DESC_AR[sign]
-        other = f'<p class="updated"><a href="../en/{sign}.html" lang="en" dir="ltr">Read in English</a></p>'
-        back = '<p class="updated"><a href="../index.html">كل الأبراج</a></p>'
-        body = header("ar", "../index.html") + html + other + back + footer("ar")
+        other = f'<p class="updated"><a href="../en/{sign}.html" lang="en"><bdi>Read in English</bdi></a></p>'
+        back = '<p class="updated"><a href="../index.html"><bdi>كل الأبراج</bdi></a></p>'
+        body = header("ar", "../index.html") + html + other + back + footer("ar", False)
     out = os.path.join(ROOT, lang, f"{sign}.html")
     open(out, "w", encoding="utf-8").write(page(title, desc, canonical, alts, body, lang))
     return out
