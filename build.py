@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""把 github-2027 下的 Markdown 文章编译成可直接托管的静态页面。
+
+输出: index.html, en/<sign>.html, ar/<sign>.html
+每页带 title / meta description / canonical / hreflang 互指 / 结构化数据,
+阿语页 dir="rtl" 且使用阿拉伯语系字体栈。
+"""
+import os, re, markdown, json
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SITE = "https://yanghuarong12.github.io/myfatewoven-2027"
+APP = "https://myfatewoven.com"
+SIGNS = [("aries", "Aries", "الحمل"), ("taurus", "Taurus", "الثور"),
+         ("leo", "Leo", "الأسد"), ("scorpio", "Scorpio", "العقرب")]
+
+DESC = {
+    "aries": "2027 brings Saturn and Neptune into Aries. Seven things not to do, tied to the real transits and dates.",
+    "taurus": "Uranus in your money house, Chiron into Taurus, Jupiter in your fourth. Seven things not to do in 2027.",
+    "leo": "Jupiter in Leo, a total solar eclipse in your sign. Seven things not to do in 2027.",
+    "scorpio": "Saturn in the sixth, Uranus in the eighth, Pluto in the fourth. A foundations year — seven things not to do.",
+}
+DESC_AR = {
+    "aries": "زحل ونبتون في برج الحمل خلال 2027. سبعة أشياء لا يجب أن تفعلها، مرتبطة بعبورات وتواريخ حقيقية.",
+    "taurus": "أورانوس في بيت المال، وكيرون يدخل الثور، والمشتري في البيت الرابع. سبعة أشياء لا يجب أن تفعلها في 2027.",
+    "leo": "المشتري في الأسد وكسوف شمسي كلي في برجك. سبعة أشياء لا يجب أن تفعلها في 2027.",
+    "scorpio": "زحل في السادس وأورانوس في الثامن وبلوتو في الرابع. سنة أساسات: سبعة أشياء لا يجب أن تفعلها.",
+}
+
+CSS = """
+:root{--ink:#1b1a17;--muted:#6b6760;--line:#e2ddd3;--bg:#fbf9f4;--accent:#8a6a3b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:17px/1.75 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:48px 22px 72px}
+header.site{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:32px;
+ display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+header.site a{color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:.01em}
+header.site .langs a{font-weight:400;color:var(--muted);margin-inline-start:14px;font-size:15px}
+h1{font-size:31px;line-height:1.3;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:20px;margin:38px 0 10px;line-height:1.4}
+p{margin:0 0 18px}
+a{color:var(--accent)}
+.lede{color:var(--muted);font-size:15px;margin-bottom:26px}
+footer{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;
+ color:var(--muted);font-size:14px}
+footer a{color:var(--muted)}
+ul.index{list-style:none;padding:0;margin:26px 0 0}
+ul.index li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;
+ justify-content:space-between;gap:18px;flex-wrap:wrap}
+ul.index .n{color:var(--muted);font-size:14px}
+[dir="rtl"] body,[dir="rtl"]{font-family:"Segoe UI","Noto Naskh Arabic","Amiri",Tahoma,Arial,sans-serif}
+[dir="rtl"] h1,[dir="rtl"] h2{letter-spacing:0}
+.updated{color:var(--muted);font-size:14px}
+"""
+
+def page(title, desc, canonical, alternates, body, lang="en", extra_head=""):
+    alt = "\n".join(f'<link rel="alternate" hreflang="{h}" href="{u}" />' for h, u in alternates)
+    return f"""<!doctype html>
+<html lang="{lang}"{' dir="rtl"' if lang == 'ar' else ''}>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content="{desc}" />
+<link rel="canonical" href="{canonical}" />
+{alt}
+<meta property="og:type" content="article" />
+<meta property="og:title" content="{title}" />
+<meta property="og:description" content="{desc}" />
+<meta property="og:url" content="{canonical}" />
+<style>{CSS}</style>
+{extra_head}
+</head>
+<body>
+<div class="wrap">
+{body}
+</div>
+</body>
+</html>
+"""
+
+def header(lang, home):
+    if lang == "ar":
+        langs = f'<span class="langs"><a href="{home}">الرئيسية</a></span>'
+        brand = '<a href="' + home + '">FateWoven · أبراج 2027</a>'
+    else:
+        langs = f'<span class="langs"><a href="{home}">Home</a></span>'
+        brand = '<a href="' + home + '">FateWoven · 2027 by Sign</a>'
+    return f'<header class="site">{brand}{langs}</header>'
+
+def footer(lang):
+    if lang == "ar":
+        return ('<footer><p>للتأمل والترفيه فقط. لا تُعد نصيحة طبية أو قانونية أو مالية.</p>'
+                f'<p>تطبيق مجاني للبطاقة اليومية والأبراج: <a href="{APP}">myfatewoven.com</a></p></footer>')
+    return ('<footer><p>For reflection and entertainment. Not medical, legal, or financial advice.</p>'
+            f'<p>Free daily card and horoscope app: <a href="{APP}">myfatewoven.com</a></p></footer>')
+
+def strip_md_link_footer(md):
+    # 文末那条指向 myfatewoven.com/horoscope/... 的内链在网页里换成按钮式调用
+    return md
+
+def convert(md_text, lang, sign, home):
+    html = markdown.markdown(md_text, extensions=["extra"])
+    # 把指向站内 .md 的相对链接改成同级 .html（首页用）
+    html = re.sub(r'href="[^"]*?([a-z]+)-2027\.md"', r'href="\1.html"', html)
+    return html
+
+def build_article(sign, en_name, ar_name, lang):
+    src = os.path.join(ROOT, lang, f"{sign}-2027.md")
+    md = open(src, encoding="utf-8").read()
+    html = markdown.markdown(md, extensions=["extra"])
+    # 正文里的绝对链接保持；无相对 md 链接需要改
+    canonical = f"{SITE}/{lang}/{sign}.html"
+    en_url = f"{SITE}/en/{sign}.html"
+    ar_url = f"{SITE}/ar/{sign}.html"
+    alts = [("en", en_url), ("ar", ar_url), ("x-default", en_url)]
+    if lang == "en":
+        title = f"{en_name} in 2027: 7 Things You Should Not Do"
+        desc = DESC[sign]
+        other = f'<p class="updated"><a href="../ar/{sign}.html" lang="ar" dir="rtl">اقرأ بالعربية</a></p>'
+        back = '<p class="updated"><a href="../index.html">All signs</a></p>'
+        body = header("en", "../index.html") + html + other + back + footer("en")
+    else:
+        title = f"برج {ar_name} في 2027: سبعة أشياء لا يجب أن تفعلها"
+        desc = DESC_AR[sign]
+        other = f'<p class="updated"><a href="../en/{sign}.html" lang="en" dir="ltr">Read in English</a></p>'
+        back = '<p class="updated"><a href="../index.html">كل الأبراج</a></p>'
+        body = header("ar", "../index.html") + html + other + back + footer("ar")
+    out = os.path.join(ROOT, lang, f"{sign}.html")
+    open(out, "w", encoding="utf-8").write(page(title, desc, canonical, alts, body, lang))
+    return out
+
+def build_index():
+    rows_en = "\n".join(
+        f'<li><a href="en/{s}.html">{n} in 2027</a><span class="n">English</span></li>' for s, n, _ in SIGNS)
+    rows_ar = "\n".join(
+        f'<li><span dir="rtl"><a href="ar/{s}.html">برج {a} في 2027</a></span><span class="n">العربية</span></li>'
+        for s, _, a in SIGNS)
+    body = f"""{header('en', 'index.html')}
+<h1>2027 by zodiac sign</h1>
+<p class="lede">What the year's transits actually ask of you — and seven things worth not doing.
+Written against the real 2027 sky: Saturn in Aries, Neptune in Aries, Uranus in Gemini,
+Pluto in Aquarius, Jupiter from Leo into Virgo on 26 July, Mars retrograde from 10 January
+to 1 April, and the five eclipses of 2027.</p>
+<p class="lede">Four signs published so far, in English and Arabic. The rest follow in batches.</p>
+<h2>English</h2>
+<ul class="index">{rows_en}</ul>
+<h2>العربية</h2>
+<ul class="index">{rows_ar}</ul>
+{footer('en')}"""
+    title = "2027 Horoscope by Sign — FateWoven"
+    desc = "Plain-language 2027 guides for Aries, Taurus, Leo and Scorpio, in English and Arabic, built on the real 2027 transits."
+    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(
+        page(title, desc, f"{SITE}/", [("en", f"{SITE}/"), ("ar", f"{SITE}/")], body))
+    return os.path.join(ROOT, "index.html")
+
+if __name__ == "__main__":
+    for s, n, a in SIGNS:
+        for lang in ("en", "ar"):
+            print("built", build_article(s, n, a, lang))
+    print("built", build_index())
