@@ -11,19 +11,39 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://yanghuarong12.github.io/myfatewoven-2027"
 APP = "https://myfatewoven.com"
 SIGNS = [("aries", "Aries", "الحمل"), ("taurus", "Taurus", "الثور"),
-         ("leo", "Leo", "الأسد"), ("scorpio", "Scorpio", "العقرب")]
+         ("gemini", "Gemini", "الجوزاء"), ("cancer", "Cancer", "السرطان"),
+         ("leo", "Leo", "الأسد"), ("virgo", "Virgo", "العذراء"),
+         ("libra", "Libra", "الميزان"), ("scorpio", "Scorpio", "العقرب"),
+         ("sagittarius", "Sagittarius", "القوس"), ("capricorn", "Capricorn", "الجدي"),
+         ("aquarius", "Aquarius", "الدلو"), ("pisces", "Pisces", "الحوت")]
 
 DESC = {
     "aries": "2027 brings Saturn and Neptune into Aries. Seven things not to do, tied to the real transits and dates.",
     "taurus": "Uranus in your money house, Chiron into Taurus, Jupiter in your fourth. Seven things not to do in 2027.",
     "leo": "Jupiter in Leo, a total solar eclipse in your sign. Seven things not to do in 2027.",
     "scorpio": "Saturn in the sixth, Uranus in the eighth, Pluto in the fourth. A foundations year — seven things not to do.",
+    "gemini": "Uranus in Gemini, Jupiter moving from your third house into your fourth. Seven things not to do in 2027.",
+    "cancer": "Jupiter in your money house, Saturn at the top of your chart, Mars retrograde in Q1. Seven things not to do.",
+    "virgo": "Mars retrograde in your sign, an eclipse in Virgo, then Jupiter arrives on 26 July. Seven things not to do.",
+    "libra": "Saturn in your seventh house all year, and Jupiter retreating into your twelfth. Seven things not to do.",
+    "sagittarius": "Jupiter in your ninth house, then your tenth. Saturn charges rent on luck. Seven things not to do.",
+    "capricorn": "Saturn in your fourth house, eclipses in your second, Jupiter in your eighth. Seven things not to do.",
+    "aquarius": "Pluto in Aquarius and two eclipses on your first-house axis. Seven things not to do in 2027.",
+    "pisces": "Saturn in your money house, Mercury retrograde in your sign in February. Seven things not to do.",
 }
 DESC_AR = {
     "aries": "زحل ونبتون في برج الحمل خلال 2027. سبعة أشياء لا يجب أن تفعلها، مرتبطة بعبورات وتواريخ حقيقية.",
     "taurus": "أورانوس في بيت المال، وكيرون يدخل الثور، والمشتري في البيت الرابع. سبعة أشياء لا يجب أن تفعلها في 2027.",
     "leo": "المشتري في الأسد وكسوف شمسي كلي في برجك. سبعة أشياء لا يجب أن تفعلها في 2027.",
     "scorpio": "زحل في السادس وأورانوس في الثامن وبلوتو في الرابع. سنة أساسات: سبعة أشياء لا يجب أن تفعلها.",
+    "gemini": "أورانوس في الجوزاء، والمشتري من البيت الثالث إلى الرابع. سبعة أشياء لا يجب أن تفعلها في 2027.",
+    "cancer": "المشتري في بيت المال، وزحل في أعلى الخريطة، والمريخ متراجع في الربع الأول. سبعة أشياء لا يجب أن تفعلها.",
+    "virgo": "المريخ متراجع في برجك، وخسوف في العذراء، ثم يصل المشتري في 26 يوليو. سبعة أشياء لا يجب أن تفعلها.",
+    "libra": "زحل في البيت السابع طوال السنة، والمشتري ينسحب إلى الثاني عشر. سبعة أشياء لا يجب أن تفعلها.",
+    "sagittarius": "المشتري في البيت التاسع ثم العاشر، وزحل يفرض إيجارًا على الحظ. سبعة أشياء لا يجب أن تفعلها.",
+    "capricorn": "زحل في البيت الرابع، وخسوفان في الثاني، والمشتري في الثامن. سبعة أشياء لا يجب أن تفعلها.",
+    "aquarius": "بلوتو في الدلو وخسوفان على محور البيت الأول. سبعة أشياء لا يجب أن تفعلها في 2027.",
+    "pisces": "زحل في بيت المال، وعطارد متراجع في برجك في فبراير. سبعة أشياء لا يجب أن تفعلها.",
 }
 
 CSS = """
@@ -144,14 +164,14 @@ def build_index():
 Written against the real 2027 sky: Saturn in Aries, Neptune in Aries, Uranus in Gemini,
 Pluto in Aquarius, Jupiter from Leo into Virgo on 26 July, Mars retrograde from 10 January
 to 1 April, and the five eclipses of 2027.</p>
-<p class="lede">Four signs published so far, in English and Arabic. The rest follow in batches.</p>
+<p class="lede">All twelve signs, in English and Arabic — each page built on the same set of 2027 transits.</p>
 <h2>English</h2>
 <ul class="index">{rows_en}</ul>
 <h2>العربية</h2>
 <ul class="index">{rows_ar}</ul>
 {footer('en')}"""
     title = "2027 Horoscope by Sign — FateWoven"
-    desc = "Plain-language 2027 guides for Aries, Taurus, Leo and Scorpio, in English and Arabic, built on the real 2027 transits."
+    desc = "Plain-language 2027 guides for all twelve zodiac signs, in English and Arabic, built on the real 2027 transits."
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(
         page(title, desc, f"{SITE}/", [("en", f"{SITE}/"), ("ar", f"{SITE}/")], body))
     return os.path.join(ROOT, "index.html")

@@ -16,7 +16,8 @@ import re, sys, glob, os
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SIGNS = ["aries", "taurus", "leo", "scorpio"]
+SIGNS = ["aries", "taurus", "gemini", "cancer", "leo", "virgo",
+         "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"]
 EN_M = dict(zip("January February March April May June July August September October November December".split(), range(1, 13)))
 AR_M = dict(zip("يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر".split(), range(1, 13)))
 EN_ORD = dict(zip("first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth".split(), range(1, 13)))
