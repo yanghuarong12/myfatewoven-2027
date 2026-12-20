@@ -6,6 +6,8 @@ Every guide is written against the real 2027 sky — Saturn in Aries, Neptune in
 
 Four signs are published so far (Aries, Taurus, Leo, Scorpio), in English and Arabic. The remaining eight follow in batches.
 
+**Read as web pages:** https://yanghuarong12.github.io/myfatewoven-2027/
+
 ## English
 
 | Sign | Guide |
