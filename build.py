@@ -132,9 +132,10 @@ def build_article(sign, en_name, ar_name, lang):
     md = open(src, encoding="utf-8").read()
     html = markdown.markdown(md, extensions=["extra"])
     # 正文里的绝对链接保持；无相对 md 链接需要改
-    canonical = f"{SITE}/{lang}/{sign}.html"
-    en_url = f"{SITE}/en/{sign}.html"
-    ar_url = f"{SITE}/ar/{sign}.html"
+    CANON_MAIN = "https://myfatewoven.com"
+    canonical = f"{CANON_MAIN}/horoscope/{sign}/2027" if lang == "en" else f"{CANON_MAIN}/horoscope/ar/{sign}/2027"
+    en_url = f"{CANON_MAIN}/horoscope/{sign}/2027"
+    ar_url = f"{CANON_MAIN}/horoscope/ar/{sign}/2027"
     alts = [("en", en_url), ("ar", ar_url), ("x-default", en_url)]
     if lang == "en":
         title = f"{en_name} in 2027: 7 Things You Should Not Do"
